@@ -148,7 +148,7 @@ def transfer_view(request):
 
 # ─── TRANSACTION LIST ────────────────────────────────────────────
 
-def transaction_list(request):
+def _get_filtered_transactions(request):
     form = TransactionFilterForm(request.GET)
     queryset = Transaction.objects.select_related(
         'bank_account', 'target_account', 'category'
@@ -174,6 +174,12 @@ def transaction_list(request):
             queryset = queryset.filter(transaction_date__gte=data['date_from'])
         if data.get('date_to'):
             queryset = queryset.filter(transaction_date__lte=data['date_to'])
+
+    return form, queryset
+
+
+def transaction_list(request):
+    form, queryset = _get_filtered_transactions(request)
 
     # Pagination
     from django.core.paginator import Paginator
@@ -386,9 +392,7 @@ def export_excel(request):
         cell.alignment = Alignment(horizontal='center', vertical='center')
         cell.border = thin_border
 
-    transactions = Transaction.objects.select_related(
-        'bank_account', 'target_account', 'category'
-    ).order_by('-transaction_date')
+    _, transactions = _get_filtered_transactions(request)
 
     for row, t in enumerate(transactions, 2):
         ws.cell(row=row, column=1, value=str(t.transaction_date))
@@ -447,9 +451,7 @@ def export_csv(request):
         'Target Account', 'Amount', 'Note'
     ])
 
-    transactions = Transaction.objects.select_related(
-        'bank_account', 'target_account', 'category'
-    ).order_by('-transaction_date')
+    _, transactions = _get_filtered_transactions(request)
 
     for t in transactions:
         writer.writerow([

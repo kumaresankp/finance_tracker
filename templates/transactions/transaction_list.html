@@ -83,10 +83,10 @@
             <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#importModal">
                 <i class="bi bi-upload"></i> Import
             </button>
-            <a href="{% url 'transactions:export_excel' %}" class="btn btn-sm btn-outline-primary">
+            <a href="{% url 'transactions:export_excel' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-sm btn-outline-primary">
                 <i class="bi bi-file-earmark-excel"></i> Excel
             </a>
-            <a href="{% url 'transactions:export_csv' %}" class="btn btn-sm btn-outline-primary">
+            <a href="{% url 'transactions:export_csv' %}{% if filter_query %}?{{ filter_query }}{% endif %}" class="btn btn-sm btn-outline-primary">
                 <i class="bi bi-filetype-csv"></i> CSV
             </a>
         </div>
